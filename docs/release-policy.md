@@ -18,15 +18,28 @@ DC_RING-Releases
 
 `DC_RING-Releases`에서는 다음과 같은 파일을 배포할 수 있다.
 
+### Android Applications
+
 - PPG-HRV Android APK
 - ECG Android APK
 - GSR-ACC Logger APK
 - Health Tracker APK
-- DC Ring Firmware
+
+### Firmware
+
+- PPG-HRV Firmware
+- ECG Firmware
+- GSR-ACC Firmware
+- 기타 DC Ring Firmware
 - MCUboot / MCUmgr OTA Package
+
+### Documentation and Metadata
+
 - User Manual
 - Release Notes
 - Compatibility Metadata
+- Checksums
+- 기타 배포 관련 문서
 
 소스 코드 전체는 이 저장소에 포함하지 않는다.
 
@@ -34,13 +47,79 @@ APK, firmware ZIP 등의 바이너리 파일은 Git repository에 직접 commit�
 
 ---
 
-## 3. Release Categories
+## 3. Core Release Principle
 
-### 3.1 Development Release
+DC Ring 프로젝트의 앱과 펌웨어는 서로 독립적인 Release 단위로 관리한다.
 
-개발, 내부 테스트, 연구 및 기능 검증 목적으로 사용하는 버전이다.
+다음 두 Release는 별개이다.
 
-GitHub에서 반드시 `Pre-release`로 표시한다.
+```text
+PPG-HRV Dev App v0.2.0+3
+```
+
+```text
+PPG-HRV Firmware v0.5.2
+```
+
+앱 버전과 펌웨어 버전은 독립적으로 증가한다.
+
+따라서 다음 상황이 모두 가능하다.
+
+### Firmware Only Update
+
+```text
+Before:
+App      0.2.0+3
+Firmware 0.5.2
+
+After:
+App      0.2.0+3
+Firmware 0.5.3
+```
+
+이 경우 앱 Release를 다시 만들지 않는다.
+
+새로운 펌웨어 Release만 생성한다.
+
+### Application Only Update
+
+```text
+Before:
+App      0.2.0+3
+Firmware 0.5.3
+
+After:
+App      0.2.1+4
+Firmware 0.5.3
+```
+
+이 경우 펌웨어 Release를 다시 만들지 않는다.
+
+새로운 앱 Release만 생성한다.
+
+### Both Updated
+
+```text
+Before:
+App      0.2.0+3
+Firmware 0.5.3
+
+After:
+App      0.3.0+4
+Firmware 0.6.0
+```
+
+이 경우 각각 독립적인 앱 Release와 펌웨어 Release를 생성한다.
+
+---
+
+## 4. Release Categories
+
+### 4.1 Application Development Release
+
+개발, 내부 테스트, 연구 및 기능 검증 목적으로 사용하는 Android 앱 버전이다.
+
+GitHub에서 `Pre-release`로 표시한다.
 
 예:
 
@@ -61,11 +140,11 @@ Development Release는 정식 안정성을 보장하지 않는다.
 
 ---
 
-### 3.2 Production Release
+### 4.2 Application Production Release
 
-정식 사용자 사용을 목적으로 배포하는 안정 버전이다.
+정식 사용자 사용을 목적으로 배포하는 안정된 Android 앱 버전이다.
 
-GitHub에서 일반 Release로 등록한다.
+GitHub에서 일반 `Release`로 등록한다.
 
 예:
 
@@ -78,13 +157,39 @@ Production Release는 다음 조건을 만족한 후 배포하는 것을 권장�
 - 주요 기능 검증 완료
 - 앱 서명 확인 완료
 - 앱 업데이트 설치 확인 완료
-- 권장 펌웨어 호환성 확인 완료
 - 데이터 저장 및 기존 데이터 호환성 확인 완료
 - 주요 BLE 연결 및 재연결 동작 확인 완료
+- 권장 펌웨어 호환성 확인 완료
 
 ---
 
-## 4. Application ID Policy
+### 4.3 Firmware Release
+
+펌웨어는 Android 앱과 별개의 독립 Release로 관리한다.
+
+예:
+
+```text
+PPG-HRV Firmware v0.5.2
+```
+
+Firmware Release는 다음과 같은 변경 시 생성할 수 있다.
+
+- 센서 동작 변경
+- BLE 프로토콜 변경
+- 데이터 패킷 변경
+- 샘플링 설정 변경
+- 전력 소비 개선
+- 버그 수정
+- OTA 관련 변경
+- MCUboot / SMP 관련 변경
+- 안정성 개선
+
+Firmware Release는 앱 버전 변경 여부와 관계없이 독립적으로 생성할 수 있다.
+
+---
+
+## 5. Application ID Policy
 
 dev와 prod는 버전 번호로 구분하지 않는다.
 
@@ -130,9 +235,9 @@ com.dcircle.dcring.healthtracker
 
 ---
 
-## 5. Versioning Policy
+## 6. Application Versioning Policy
 
-Flutter 앱의 버전은 `pubspec.yaml` 한 곳에서만 관리한다.
+Flutter 앱의 버전은 각 앱의 `pubspec.yaml` 한 곳에서 관리한다.
 
 버전 형식은 다음과 같다.
 
@@ -151,9 +256,9 @@ major.minor.patch+build
 
 ---
 
-### 5.1 Version Components
+### 6.1 Version Components
 
-`major.minor.patch`는 사용자에게 표시되는 버전이다.
+`major.minor.patch`는 사용자에게 표시되는 앱 버전이다.
 
 `build`는 Android의 `versionCode`에 대응하는 내부 빌드 번호이다.
 
@@ -172,14 +277,14 @@ versionCode: 3
 
 ---
 
-### 5.2 Single Source of Version Truth
+### 6.2 Single Source of Version Truth
 
-dev와 prod flavor가 분리되어 있어도 버전 원본은 하나만 관리한다.
+동일 앱의 dev와 prod flavor가 분리되어 있어도 버전 원본은 하나만 관리한다.
 
-버전 정보는 다음 파일에서만 관리한다.
+PPG-HRV 앱의 버전 정보는 다음 파일에서 관리한다.
 
 ```text
-pubspec.yaml
+DC_RING-APP/pubspec.yaml
 ```
 
 예:
@@ -208,9 +313,9 @@ com.dcircle.dcring.ppghrv
 
 ---
 
-## 6. Version Increment Rules
+## 7. Application Version Increment Rules
 
-### 6.1 Patch Version
+### 7.1 Patch Version
 
 다음과 같은 변경에 사용한다.
 
@@ -228,7 +333,7 @@ com.dcircle.dcring.ppghrv
 
 ---
 
-### 6.2 Minor Version
+### 7.2 Minor Version
 
 의미 있는 기능 추가에 사용한다.
 
@@ -249,7 +354,7 @@ com.dcircle.dcring.ppghrv
 
 ---
 
-### 6.3 Major Version
+### 7.3 Major Version
 
 다음과 같은 경우 사용한다.
 
@@ -267,7 +372,7 @@ com.dcircle.dcring.ppghrv
 
 ---
 
-## 7. Build Number Policy
+## 8. Application Build Number Policy
 
 build 번호는 Android의 `versionCode`에 대응한다.
 
@@ -302,7 +407,42 @@ Production APK 배포
 
 ---
 
-## 8. Application and Firmware Version Independence
+## 9. Firmware Versioning Policy
+
+펌웨어 버전은 앱 버전과 독립적으로 관리한다.
+
+권장 버전 형식은 다음과 같다.
+
+```text
+major.minor.patch
+```
+
+예:
+
+```text
+0.1.0
+0.1.1
+0.2.0
+1.0.0
+```
+
+펌웨어 버전은 해당 펌웨어 소스 저장소를 기준으로 관리한다.
+
+앱 버전이 변경되지 않았더라도 펌웨어가 변경되면 새로운 펌웨어 버전을 부여할 수 있다.
+
+예:
+
+```text
+PPG-HRV App:
+0.2.0+3
+
+PPG-HRV Firmware:
+0.5.2 → 0.5.3
+```
+
+---
+
+## 10. Application and Firmware Version Independence
 
 앱 버전과 펌웨어 버전은 독립적으로 관리한다.
 
@@ -318,15 +458,17 @@ PPG-HRV Firmware
 Version: 0.5.2
 ```
 
-두 버전이 일치할 필요는 없다.
+두 버전은 서로 일치할 필요가 없다.
 
-다만 각 Release에서는 반드시 해당 앱과 권장 펌웨어의 관계를 명시한다.
+앱과 펌웨어 중 어느 한쪽만 변경될 수 있으며, 변경된 구성요소만 새로운 Release를 생성한다.
 
 ---
 
-## 9. Application and Firmware Compatibility
+## 11. Application and Firmware Compatibility
 
-DC Ring 앱은 특정 펌웨어와 함께 사용될 수 있으므로 각 Release에 다음 정보를 기록한다.
+앱과 펌웨어는 독립적으로 배포하지만 서로 호환 관계를 가질 수 있다.
+
+앱 Release에는 필요에 따라 다음 정보를 기록한다.
 
 ```text
 Application Name
@@ -334,8 +476,8 @@ Application Version
 Application ID
 Recommended Firmware
 Minimum Supported Firmware
-Firmware Version
-Firmware File Name
+Protocol Version
+Known Compatibility Issues
 ```
 
 예:
@@ -351,19 +493,57 @@ Application ID:
 com.dcircle.dcring.ppghrv.dev
 
 Recommended Firmware:
-0.5.2
+0.5.3
 
 Minimum Supported Firmware:
-0.5.0
+0.5.1
 ```
 
-펌웨어 요구사항이 명확하지 않은 초기 단계에서는 최소 지원 버전을 생략할 수 있다.
+펌웨어 Release에도 필요에 따라 다음 정보를 기록할 수 있다.
+
+```text
+Firmware Name
+Firmware Version
+Compatible Applications
+Minimum Application Version
+Protocol Version
+Known Compatibility Issues
+```
+
+초기 단계에서 호환 범위가 명확하지 않은 경우 일부 항목은 생략할 수 있다.
 
 ---
 
-## 10. Release Unit Policy
+## 12. Compatibility Metadata
 
-기본 Release 단위는 앱 중심으로 구성한다.
+향후 앱과 펌웨어의 호환 관계를 자동으로 확인해야 할 경우 `compatibility.json`을 사용할 수 있다.
+
+예:
+
+```json
+{
+  "product": "ppg-hrv",
+  "app": {
+    "recommendedVersion": "0.2.0+3"
+  },
+  "firmware": {
+    "recommendedVersion": "0.5.3",
+    "minimumVersion": "0.5.1"
+  }
+}
+```
+
+초기 수동 배포 단계에서는 Release description만으로 호환성을 관리할 수 있다.
+
+자동 업데이트 및 OTA 자동 확인 기능을 구현할 때 구조화된 metadata 도입을 검토한다.
+
+---
+
+## 13. Release Unit Policy
+
+앱과 펌웨어를 각각 독립적인 Release 단위로 관리한다.
+
+### Application Release
 
 예:
 
@@ -376,23 +556,36 @@ Assets:
 
 ```text
 DC_RING_PPG_HRV_DEV-v0.2.0+3.apk
-
-DC_RING_FW_PPG_HRV-v0.5.2-dfu_application.zip
 ```
 
-하나의 앱 Release에 해당 앱과 함께 사용하도록 권장되는 펌웨어를 함께 첨부할 수 있다.
+### Firmware Release
 
-펌웨어가 여러 앱에서 공통으로 사용되거나 독립적으로 배포될 필요가 있는 경우 별도 펌웨어 Release를 만들 수 있다.
+예:
+
+```text
+Release:
+PPG-HRV Firmware v0.5.3
+```
+
+Assets:
+
+```text
+DC_RING_FW_PPG_HRV-v0.5.3-dfu_application.zip
+```
+
+앱과 펌웨어를 하나의 Release에 필수적으로 함께 첨부하지 않는다.
+
+각각의 변경 주기와 버전에 따라 독립적으로 Release를 생성한다.
 
 ---
 
-## 11. File Naming Convention
+## 14. File Naming Convention
 
 파일 이름에는 다음 정보를 가능한 한 포함한다.
 
 - 프로젝트
 - 앱 또는 펌웨어 종류
-- dev 여부
+- development 여부
 - 버전
 - 파일 역할
 
@@ -428,75 +621,107 @@ DC_RING_FW_ECG-v0.3.0-dfu_application.zip
 
 ---
 
-## 12. Git Tag Convention
+## 15. Git Tag Convention
 
-### PPG-HRV Development
-
-```text
-ppg-hrv-dev-v0.1.0-b1
-```
-
-### PPG-HRV Production
+### PPG-HRV Development App
 
 ```text
-ppg-hrv-v1.0.0-b21
+ppg-hrv-app-dev-v0.1.0-b1
 ```
 
-### ECG Development
+### PPG-HRV Production App
 
 ```text
-ecg-dev-v0.1.0-b1
+ppg-hrv-app-v1.0.0-b21
 ```
 
-### ECG Production
+### PPG-HRV Firmware
 
 ```text
-ecg-v1.0.0-b10
+ppg-hrv-fw-v0.5.2
 ```
 
-### Health Tracker Development
+### ECG Development App
 
 ```text
-healthtracker-dev-v0.1.0-b1
+ecg-app-dev-v0.1.0-b1
 ```
 
-태그에는 가능한 한 앱 종류, dev 여부, 사용자 버전 및 build 번호를 포함한다.
+### ECG Production App
+
+```text
+ecg-app-v1.0.0-b10
+```
+
+### ECG Firmware
+
+```text
+ecg-fw-v0.3.0
+```
+
+### Health Tracker Development App
+
+```text
+healthtracker-app-dev-v0.1.0-b1
+```
+
+태그에는 가능한 한 제품 종류, 배포 대상, 버전 및 필요한 경우 build 번호를 포함한다.
 
 ---
 
-## 13. GitHub Release Title Convention
+## 16. GitHub Release Title Convention
 
-Development Release:
+### PPG-HRV Development App
 
 ```text
 PPG-HRV Dev v0.1.0+1
 ```
 
-Production Release:
+### PPG-HRV Production App
 
 ```text
 PPG-HRV v1.0.0+21
 ```
 
-ECG Development Release:
+### PPG-HRV Firmware
+
+```text
+PPG-HRV Firmware v0.5.2
+```
+
+### ECG Development App
 
 ```text
 ECG Dev v0.1.0+1
 ```
 
+### ECG Firmware
+
+```text
+ECG Firmware v0.3.0
+```
+
 ---
 
-## 14. Release Asset Policy
+## 17. Release Asset Policy
 
 배포 파일은 GitHub Release Asset으로 첨부한다.
 
-예:
+### App Release Example
 
 ```text
 PPG-HRV Dev v0.1.0+1
 
 Assets:
 - DC_RING_PPG_HRV_DEV-v0.1.0+1.apk
+```
+
+### Firmware Release Example
+
+```text
+PPG-HRV Firmware v0.5.2
+
+Assets:
 - DC_RING_FW_PPG_HRV-v0.5.2-dfu_application.zip
 ```
 
@@ -511,7 +736,7 @@ checksums.txt
 
 ---
 
-## 15. APK Signing Policy
+## 18. APK Signing Policy
 
 APK 업데이트를 위해 다음 조건이 유지되어야 한다.
 
@@ -541,7 +766,7 @@ Production signing key는 앱의 전체 수명 동안 유지해야 한다.
 
 ---
 
-## 16. Internal Data Preservation Policy
+## 19. Internal Data Preservation Policy
 
 Android 앱을 기존 앱 위에 업데이트 설치할 경우 일반적으로 기존 내부 데이터는 유지된다.
 
@@ -550,6 +775,7 @@ Android 앱을 기존 앱 위에 업데이트 설치할 경우 일반적으로 �
 ```text
 동일한 application ID
 동일한 signing key
+더 큰 versionCode
 기존 앱을 삭제하지 않음
 ```
 
@@ -566,15 +792,16 @@ Android 앱을 기존 앱 위에 업데이트 설치할 경우 일반적으로 �
 
 ---
 
-## 17. Release Description Template
+## 20. Application Release Description Template
 
-각 Release에는 최소한 다음 정보를 작성한다.
+각 앱 Release에는 최소한 다음 정보를 작성한다.
 
 ```text
 Release Name
-App Version
+Application Version
 Application ID
 Recommended Firmware
+Minimum Supported Firmware
 Changes
 Installation Notes
 Known Issues
@@ -596,13 +823,13 @@ com.dcircle.dcring.ppghrv.dev
 Version:
 0.1.0+1
 
-## Compatible Firmware
+## Firmware Compatibility
 
-Firmware:
-DC Ring PPG-HRV Firmware
-
-Version:
+Recommended Firmware:
 0.5.2
+
+Minimum Supported Firmware:
+Not specified
 
 ## Changes
 
@@ -621,7 +848,60 @@ This is a development pre-release for testing purposes.
 
 ---
 
-## 18. Development Release Policy
+## 21. Firmware Release Description Template
+
+각 펌웨어 Release에는 최소한 다음 정보를 작성한다.
+
+```text
+Release Name
+Firmware Version
+Firmware Type
+Compatible Applications
+Minimum Application Version
+Protocol Changes
+Changes
+OTA File
+Known Issues
+```
+
+예:
+
+```markdown
+# PPG-HRV Firmware v0.5.2
+
+## Firmware
+
+Firmware Name:
+DC Ring PPG-HRV Firmware
+
+Version:
+0.5.2
+
+OTA File:
+DC_RING_FW_PPG_HRV-v0.5.2-dfu_application.zip
+
+## Application Compatibility
+
+Recommended Application:
+PPG-HRV Dev v0.1.0+1
+
+Minimum Application Version:
+Not specified
+
+## Changes
+
+- Initial public firmware release
+- MCUboot / MCUmgr OTA support
+- PPG and ACC data streaming support
+
+## Notes
+
+Use this firmware with a compatible PPG-HRV application.
+```
+
+---
+
+## 22. Development Application Release Policy
 
 Development APK는 GitHub `Pre-release`로 배포한다.
 
@@ -638,7 +918,7 @@ Not guaranteed stable
 
 ---
 
-## 19. Production Release Policy
+## 23. Production Application Release Policy
 
 Production APK는 GitHub 일반 Release로 배포한다.
 
@@ -655,9 +935,28 @@ Production Release 전에는 다음을 확인한다.
 
 ---
 
-## 20. First Planned Release
+## 24. Firmware Release Policy
 
-현재 첫 PPG-HRV Development Release의 기준은 다음과 같다.
+펌웨어 Release 전에는 다음 사항을 확인한다.
+
+- 펌웨어 version 확인
+- 대상 링 하드웨어 확인
+- OTA ZIP 파일 검증
+- MCUboot / MCUmgr 업데이트 가능 여부
+- 주요 센서 동작 확인
+- BLE 연결 및 데이터 전송 확인
+- 호환 앱 확인
+- 프로토콜 변경 여부 확인
+
+펌웨어가 앱과 독립적으로 변경된 경우 펌웨어 Release만 생성한다.
+
+앱 버전이 변경되지 않았다는 이유로 펌웨어 Release를 생략하지 않는다.
+
+---
+
+## 25. First Planned Application Release
+
+현재 첫 PPG-HRV Development App Release의 기준은 다음과 같다.
 
 ```text
 Release Title:
@@ -666,7 +965,7 @@ PPG-HRV Dev v0.1.0+1
 
 ```text
 Tag:
-ppg-hrv-dev-v0.1.0-b1
+ppg-hrv-app-dev-v0.1.0-b1
 ```
 
 ```text
@@ -679,15 +978,34 @@ APK:
 DC_RING_PPG_HRV_DEV-v0.1.0+1.apk
 ```
 
-펌웨어 파일은 실제 호환 펌웨어 버전을 확인한 후 다음 형식으로 추가한다.
+---
+
+## 26. First Planned Firmware Release
+
+첫 PPG-HRV Firmware Release는 실제 펌웨어 version을 기준으로 생성한다.
+
+예:
 
 ```text
-DC_RING_FW_PPG_HRV-vX.Y.Z-dfu_application.zip
+Release Title:
+PPG-HRV Firmware v0.5.2
 ```
+
+```text
+Tag:
+ppg-hrv-fw-v0.5.2
+```
+
+```text
+OTA File:
+DC_RING_FW_PPG_HRV-v0.5.2-dfu_application.zip
+```
+
+실제 버전 번호는 펌웨어 소스와 빌드 결과를 기준으로 확정한다.
 
 ---
 
-## 21. Summary
+## 27. Summary
 
 DC Ring Release 운영의 기본 원칙은 다음과 같다.
 
@@ -700,6 +1018,14 @@ DC Ring Release 운영의 기본 원칙은 다음과 같다.
 ```
 
 ```text
+앱과 펌웨어는 독립적인 Release 단위로 관리한다.
+```
+
+```text
+앱 버전과 펌웨어 버전은 독립적으로 증가한다.
+```
+
+```text
 Development APK는 Pre-release로 배포한다.
 ```
 
@@ -708,15 +1034,15 @@ Production APK는 일반 Release로 배포한다.
 ```
 
 ```text
-앱 버전과 펌웨어 버전은 독립적으로 관리한다.
+펌웨어는 앱 버전 변경 여부와 관계없이 독립적으로 Release할 수 있다.
 ```
 
 ```text
-각 Release에서는 앱과 권장 펌웨어의 매칭 관계를 명시한다.
+각 Release에는 필요한 경우 앱과 펌웨어의 호환 관계를 기록한다.
 ```
 
 ```text
-Flutter 앱 버전은 pubspec.yaml 하나에서 관리한다.
+Flutter 앱 버전은 각 앱의 pubspec.yaml에서 관리한다.
 ```
 
 ```text
